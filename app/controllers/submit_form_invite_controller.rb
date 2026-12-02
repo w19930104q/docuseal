@@ -21,7 +21,8 @@ class SubmitFormInviteController < ApplicationController
 
         email = Submissions.normalize_email(attrs[:email])
 
-        @submitter.submission.submitters.create!(uuid: attrs[:uuid], email:, account_id: @submitter.account_id)
+        @submitter.submission.submitters.create!(uuid: attrs[:uuid], email:, account_id: @submitter.account_id,
+                                                 expire_at: @submitter.expire_at || @submitter.submission.expire_at)
 
         SubmissionEvents.create_with_tracking_data(@submitter, 'invite_party', request, { uuid: attrs[:uuid] })
       end
@@ -46,7 +47,7 @@ class SubmitFormInviteController < ApplicationController
     !submitter.declined_at? &&
       !submitter.completed_at? &&
       !submitter.submission.archived_at? &&
-      !submitter.submission.expired? &&
+      !submitter.expired? &&
       !submitter.submission.template&.archived_at? &&
       !submitter.viewer? &&
       Submitters::AuthorizedForForm.call(submitter, current_user, request, with_order: true)

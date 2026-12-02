@@ -13,7 +13,7 @@ class SubmitFormDownloadController < ApplicationController
 
     return head :unprocessable_content if @submitter.declined_at? ||
                                           @submitter.submission.archived_at? ||
-                                          @submitter.submission.expired? ||
+                                          @submitter.expired? ||
                                           @submitter.submission.completed_at? ||
                                           @submitter.submission.template&.archived_at? ||
                                           AccountConfig.exists?(account_id: @submitter.account_id,

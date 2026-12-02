@@ -9,7 +9,7 @@ class SendSubmitterInvitationEmailJob
     return if submitter.completed_at?
     return if submitter.declined_at?
     return if submitter.submission.archived_at?
-    return if submitter.submission.expired?
+    return if submitter.expired?
     return if submitter.template&.archived_at?
     return if submitter.submission.source == 'invite' && !Accounts.can_send_emails?(submitter.account, on_events: true)
 
@@ -33,6 +33,12 @@ class SendSubmitterInvitationEmailJob
     SubmissionEvent.create!(submitter:, event_type: 'send_email')
 
     submitter.sent_at ||= Time.current
+
+    unless submitter.expire_at
+      submitter.expire_at = Templates.build_default_expire_at(submitter.submission.template ||
+                                                               submitter.template)
+    end
+
     submitter.save!
   end
 end

@@ -128,6 +128,7 @@ module Submissions
                                 uuid: template.submitters.first['uuid'],
                                 account_id: user.account_id,
                                 preferences:,
+                                expire_at:,
                                 sent_at: mark_as_sent ? Time.current : nil)
 
       Submissions::CreateFromSubmitters.maybe_set_dynamic_documents(submission)

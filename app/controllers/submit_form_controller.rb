@@ -64,7 +64,7 @@ class SubmitFormController < ApplicationController
       return render json: { error: I18n.t('form_has_been_archived') }, status: :unprocessable_content
     end
 
-    if @submitter.submission.expired?
+    if @submitter.expired?
       return render json: { error: I18n.t('form_has_been_expired') }, status: :unprocessable_content
     end
 
@@ -130,7 +130,7 @@ class SubmitFormController < ApplicationController
     return render :archived if @submitter.submission.template&.archived_at? ||
                                @submitter.submission.archived_at? ||
                                @submitter.account.archived_at?
-    return render :expired if @submitter.submission.expired?
+    return render :expired if @submitter.expired?
 
     render :declined if @submitter.declined_at?
   end

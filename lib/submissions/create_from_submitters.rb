@@ -448,6 +448,10 @@ module Submissions
       submitter.sent_at =
         submitter.preferences['send_email'] != false && email.present? && is_order_sent ? Time.current : nil
 
+      unless attrs[:expire_at] || attrs[:completed]
+        submitter.expire_at = Templates.build_default_expire_at(submission.template || template)
+      end
+
       assign_completed_attributes(submitter) if submitter.completed_at?
 
       submitter

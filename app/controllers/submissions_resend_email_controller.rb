@@ -24,6 +24,12 @@ class SubmissionsResendEmailController < ApplicationController
       SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id)
 
       submitter.sent_at ||= Time.current
+
+      unless submitter.expire_at
+        submitter.expire_at = Templates.build_default_expire_at(submitter.template ||
+                                                                 submitter.submission.template)
+      end
+
       submitter.save!
     end
 

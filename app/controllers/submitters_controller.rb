@@ -53,7 +53,7 @@ class SubmittersController < ApplicationController
   def submitter_editable?(submission)
     !@submitter.submission_events.exists?(event_type: 'start_form') &&
       !@submitter.completed_at? && !@submitter.declined_at? && !submission.completed_at? &&
-      !submission.archived_at? && !submission.expired? && !submission.template&.archived_at?
+      !submission.archived_at? && !@submitter.expired? && !submission.template&.archived_at?
   end
 
   def maybe_resend_email_sms(submitter, params)
@@ -64,6 +64,11 @@ class SubmittersController < ApplicationController
                                             emailable: submitter,
                                             event_type: 'send',
                                             created_at: 4.hours.ago..Time.current)
+
+      unless submitter.expire_at
+        submitter.expire_at = Templates.build_default_expire_at(submitter.template ||
+                                                                 submitter.submission.template)
+      end
 
       SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id) unless is_sent_recently
     end

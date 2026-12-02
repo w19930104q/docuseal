@@ -36,7 +36,7 @@ class SubmitFormMetadataController < ApplicationController
       !submitter.completed_at? &&
       !submitter.submission.archived_at? &&
       !submitter.submission.completed_at? &&
-      !submitter.submission.expired? &&
+      !submitter.expired? &&
       !submitter.submission.template&.archived_at? &&
       !submitter.account.archived_at? &&
       Submitters::AuthorizedForForm.call(submitter, current_user, request, with_order: true)

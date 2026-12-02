@@ -65,7 +65,7 @@ class SubmitFormUploadController < ActionController::API
     !submitter.declined_at? &&
       !submitter.completed_at? &&
       !submitter.submission.archived_at? &&
-      !submitter.submission.expired? &&
+      !submitter.expired? &&
       !submitter.submission.template&.archived_at?
   end
 

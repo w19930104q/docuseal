@@ -10,7 +10,7 @@ class SubmitFormDelegateController < ApplicationController
     return redirect_to submit_form_path(@submitter.slug) if @submitter.declined_at? ||
                                                             @submitter.completed_at? ||
                                                             @submitter.submission.archived_at? ||
-                                                            @submitter.submission.expired? ||
+                                                            @submitter.expired? ||
                                                             @submitter.submission.template&.archived_at? ||
                                                             @submitter.viewer? ||
                                                             !Submitters::AuthorizedForForm.call(@submitter,

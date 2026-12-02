@@ -23,6 +23,7 @@ module Submissions
         submission.submitters.new(
           account_id: submission.account_id,
           uuid: item['uuid'],
+          expire_at: submission.expire_at,
           email: item['is_requester'] ? submission.template.author.email : item['email']
         )
       end
@@ -40,6 +41,7 @@ module Submissions
         submission.submitters.new(
           account_id: submission.account_id,
           uuid: item['uuid'],
+          expire_at: submission.expire_at,
           email:
         )
       end

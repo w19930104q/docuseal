@@ -126,6 +126,10 @@ class Submitter < ApplicationRecord
     submission.template_submitters.any? { |s| s['uuid'] == uuid && s['is_viewer'] }
   end
 
+  def expired?
+    expire_at.present? ? expire_at <= Time.current : submission.expired?
+  end
+
   private
 
   def set_template_id

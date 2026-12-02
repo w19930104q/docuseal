@@ -98,6 +98,8 @@ module Submitters
                                               submitters: [submitter],
                                               source:)
 
+      submitter.expire_at = submitter.submission.expire_at
+
       Submissions::CreateFromSubmitters.maybe_set_dynamic_documents(submitter.submission)
 
       submitter.account_id = submitter.submission.account_id

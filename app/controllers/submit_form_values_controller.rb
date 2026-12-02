@@ -11,7 +11,7 @@ class SubmitFormValuesController < ApplicationController
                               @submitter.declined_at? ||
                               @submitter.submission.template&.archived_at? ||
                               @submitter.submission.archived_at? ||
-                              @submitter.submission.expired? ||
+                              @submitter.expired? ||
                               !Submitters::AuthorizedForForm.call(@submitter, current_user, request)
 
     value = @submitter.values[params['field_uuid']]
