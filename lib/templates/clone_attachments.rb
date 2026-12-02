@@ -35,11 +35,23 @@ module Templates
 
           next unless new_attachment_uuid
 
+          blob_data = document.blob.download
+
+          sha256 = Base64.urlsafe_encode64(Digest::SHA256.digest(blob_data))
+
+          new_blob = ActiveStorage::Blob.create_and_upload!(
+            io: StringIO.new(blob_data),
+            filename: document.blob.filename.to_s,
+            content_type: document.blob.content_type,
+            metadata: document.blob.metadata.deep_dup.merge(sha256:)
+          )
+
           new_document =
-            template.documents_attachments.new(uuid: new_attachment_uuid, blob_id: document.blob_id)
+            template.documents_attachments.new(uuid: new_attachment_uuid, blob_id: new_blob.id)
+
+          generate_previews(new_document, blob_data, new_blob.content_type)
 
           maybe_clone_dynamic_document(template, original_template, new_document, document)
-          clone_document_preview_images_attachments(document:, new_document:)
 
           new_document
         end
@@ -47,6 +59,17 @@ module Templates
       template.save! if save
 
       attachments
+    end
+
+    def generate_previews(document, data, content_type)
+      if content_type == ProcessDocument::PDF_CONTENT_TYPE
+        doc = Pdfium::Document.open_bytes(data)
+        ProcessDocument.call(document, data, extract_fields: false, doc:)
+      elsif content_type&.include?('image')
+        ProcessDocument.call(document, data, extract_fields: false)
+      end
+    ensure
+      doc&.close
     end
 
     def maybe_clone_dynamic_document(template, original_template, document, original_document)
@@ -66,19 +89,23 @@ module Templates
       )
 
       dynamic_document.attachments_attachments.each do |attachment|
+        attachment_data = attachment.blob.download
+
+        new_blob = ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new(attachment_data),
+          filename: attachment.blob.filename.to_s,
+          content_type: attachment.blob.content_type,
+          metadata: attachment.blob.metadata.deep_dup
+        )
+
         new_dynamic_document.attachments_attachments.new(
           uuid: attachment.uuid,
-          blob_id: attachment.blob_id
+          blob_id: new_blob.id
         )
       end
 
       new_dynamic_document
     end
 
-    def clone_document_preview_images_attachments(document:, new_document:)
-      document.preview_images_attachments.each do |preview_image|
-        new_document.preview_images_attachments.new(blob_id: preview_image.blob_id)
-      end
-    end
   end
 end

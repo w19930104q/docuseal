@@ -59,9 +59,8 @@ module Accounts
   def create_default_template(account)
     template = Template.find(1)
 
-    new_template = Template.find(1).dup
-    new_template.account_id = account.id
-    new_template.slug = SecureRandom.base58(14)
+    new_template = Templates::Clone.call(template, author: account.users.order(:id).first!)
+    new_template.account = account
     new_template.folder = account.default_template_folder
 
     new_template.save!
