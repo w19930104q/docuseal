@@ -8,9 +8,9 @@ class SubmissionsDownloadController < ApplicationController
 
     return head :not_found unless last_submitter
 
-    Submissions::EnsureResultGenerated.call(last_submitter)
-
     if params[:combined] == 'true'
+      Submissions::EnsureResultGenerated.call(last_submitter)
+
       url = Submitters.build_combined_url(last_submitter)
 
       if url

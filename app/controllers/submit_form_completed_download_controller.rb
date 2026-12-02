@@ -20,13 +20,9 @@ class SubmitFormCompletedDownloadController < ApplicationController
       return head :not_found
     end
 
-    Submissions::EnsureResultGenerated.call(@submitter) if @submitter.completed_at?
-
     last_submitter = @submitter.submission.submitters.completed.order(:completed_at).last
 
     return head :not_found unless last_submitter
-
-    Submissions::EnsureResultGenerated.call(last_submitter)
 
     if !signature_valid && !current_user_submitter?(last_submitter)
       unless Submitters::AuthorizedForForm.call(@submitter, current_user, request, with_order: true)
@@ -41,6 +37,8 @@ class SubmitFormCompletedDownloadController < ApplicationController
     end
 
     if params[:combined] == 'true'
+      Submissions::EnsureResultGenerated.call(last_submitter)
+
       respond_with_combined(last_submitter)
     else
       render json: Submitters.build_document_urls(last_submitter)

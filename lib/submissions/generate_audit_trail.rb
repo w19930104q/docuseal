@@ -549,12 +549,14 @@ module Submissions
     end
 
     def select_attachments(submitter)
+      documents = Submissions::EnsureResultGenerated.call(submitter)
+
       original_documents = submitter.submission.schema_documents.preload(:blob)
       is_more_than_two_images = original_documents.many?(&:image?)
 
-      submitter.documents.preload(:blob).reject do |attachment|
-        is_more_than_two_images &&
-          original_documents.find { |a| a.uuid == (attachment.metadata['original_uuid'] || attachment.uuid) }&.image?
+      documents.select do |attachment|
+        !is_more_than_two_images ||
+          original_documents.none? { |a| a.uuid == (attachment.metadata['original_uuid'] || attachment.uuid) && a.image? }
       end
     end
 

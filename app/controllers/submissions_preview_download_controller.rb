@@ -13,8 +13,6 @@ class SubmissionsPreviewDownloadController < ApplicationController
 
     return head :not_found unless last_submitter
 
-    Submissions::EnsureResultGenerated.call(last_submitter)
-
     unless current_user_submission?(@submission)
       if use_2fa?(@submission)
         Rollbar.info("2FA download error: #{last_submitter.id}") if defined?(Rollbar)
@@ -30,6 +28,8 @@ class SubmissionsPreviewDownloadController < ApplicationController
     end
 
     if params[:combined] == 'true'
+      Submissions::EnsureResultGenerated.call(last_submitter)
+
       respond_with_combined(last_submitter)
     else
       render json: Submitters.build_document_urls(last_submitter)

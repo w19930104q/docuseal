@@ -97,21 +97,30 @@ module Submitters
   end
 
   def select_attachments_for_download(submitter)
+    documents = Submissions::EnsureResultGenerated.call(submitter)
+
     if AccountConfig.exists?(account_id: submitter.account_id,
                              key: AccountConfig::COMBINE_PDF_RESULT_KEY,
                              value: true) &&
        submitter.submission.completed_at? &&
        submitter.submission.template_fields.none? { |f| f['type'] == 'verification' }
-      return [submitter.submission.combined_document_attachment || Submissions::EnsureCombinedGenerated.call(submitter)]
+      combined = submitter.submission.combined_document_attachment
+      combined ||= Submissions::EnsureCombinedGenerated.call(submitter)
+
+      return [combined] if combined
     end
+
+    return [] if documents.blank?
 
     original_documents = submitter.submission.schema_documents.preload(:blob)
     is_more_than_two_images = original_documents.many?(&:image?)
 
-    submitter.documents.preload(:blob).reject do |attachment|
-      is_more_than_two_images &&
-        original_documents.find { |a| a.uuid == (attachment.metadata['original_uuid'] || attachment.uuid) }&.image?
-    end
+    documents.select do |attachment|
+      !is_more_than_two_images ||
+        original_documents.none? { |a| a.uuid == (attachment.metadata['original_uuid'] || attachment.uuid) && a.image? }
+    end.tap { |docs| ActiveRecord::Associations::Preloader.new(records: docs, associations: [:blob]).call }
+  rescue Submissions::EnsureResultGenerated::NotCompletedYet
+    []
   end
 
   def create_attachment!(submitter, file, metadata: {})
