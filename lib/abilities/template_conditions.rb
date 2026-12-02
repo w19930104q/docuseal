@@ -13,6 +13,7 @@ module Abilities
       return true if template.account_id == user.account_id
       return false unless user.account.linked_account_account
       return false if template.template_sharings.to_a.blank?
+      return false unless user.account.linked_account_account.account_id == template.account_id
 
       account_ids = [user.account_id, TemplateSharing::ALL_ID]
 

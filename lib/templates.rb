@@ -58,7 +58,10 @@ module Templates
     exists_access = TemplateAccess.where(TemplateAccess.arel_table[:template_id].eq(Template.arel_table[:id]))
                                   .select(1).arel.exists
 
-    Template.where(id: TemplateSharing.where(account_id: shared_account_ids).select(:template_id))
+    linked_account_id = account.linked_account_account.account_id
+
+    Template.where(account_id: linked_account_id)
+            .where(id: TemplateSharing.where(account_id: shared_account_ids).select(:template_id))
             .where.not(exists_access)
   end
 

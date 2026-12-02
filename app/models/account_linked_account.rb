@@ -30,7 +30,18 @@ class AccountLinkedAccount < ApplicationRecord
 
   scope :testing, -> { where(account_type: :testing) }
 
+  before_destroy :cleanup_template_sharings, if: :testing?
+
   def testing?
     account_type == 'testing'
+  end
+
+  private
+
+  def cleanup_template_sharings
+    TemplateSharing.where(account_id: linked_account_id)
+                   .joins(:template)
+                   .where(templates: { account_id: account_id })
+                   .destroy_all
   end
 end
