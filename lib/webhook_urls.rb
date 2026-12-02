@@ -54,10 +54,15 @@ module WebhookUrls
       webhook_urls = for_account_id(account_id, event_type)
 
       account_records.each do |record|
-        event_uuid = SecureRandom.uuid_v7
-
         webhook_urls.each do |webhook_url|
           next unless webhook_url.events.include?(event_type)
+
+          event_uuid = SendWebhookRequest.derive_event_uuid(
+            id_key == 'submitter_id' ? record.id : nil,
+            id_key == 'submission_id' ? record.id : nil,
+            webhook_url.id,
+            event_type
+          )
 
           args << [{ id_key => record.id, 'webhook_url_id' => webhook_url.id, 'event_uuid' => event_uuid }]
         end

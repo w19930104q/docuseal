@@ -66,7 +66,9 @@ class SubmissionEvent < ApplicationRecord
     complete_form: 'complete_form',
     decline_form: 'decline_form',
     delegate_form: 'delegate_form',
-    api_complete_form: 'api_complete_form'
+    api_complete_form: 'api_complete_form',
+    webhook_form_completed: 'webhook_form_completed',
+    webhook_submission_completed: 'webhook_submission_completed'
   }, scope: false
 
   private

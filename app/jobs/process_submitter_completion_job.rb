@@ -96,23 +96,17 @@ class ProcessSubmitterCompletionJob
   end
 
   def enqueue_completed_webhooks(submitter, is_last: false)
-    event_uuids = {}
-
     WebhookUrls.for_account_id(submitter.account_id, %w[form.completed submission.completed]).each do |webhook|
       if webhook.events.include?('form.completed')
-        event_uuids['form.completed'] ||= SecureRandom.uuid_v7
-
         SendFormCompletedWebhookRequestJob.perform_async('submitter_id' => submitter.id,
-                                                         'event_uuid' => event_uuids['form.completed'],
+                                                         'event_uuid' => SendWebhookRequest.derive_event_uuid(submitter.id, nil, webhook.id, 'form.completed'),
                                                          'webhook_url_id' => webhook.id)
       end
 
       next unless webhook.events.include?('submission.completed') && is_last
 
-      event_uuids['submission.completed'] ||= SecureRandom.uuid_v7
-
       SendSubmissionCompletedWebhookRequestJob.perform_async('submission_id' => submitter.submission_id,
-                                                             'event_uuid' => event_uuids['submission.completed'],
+                                                             'event_uuid' => SendWebhookRequest.derive_event_uuid(nil, submitter.submission_id, webhook.id, 'submission.completed'),
                                                              'webhook_url_id' => webhook.id)
     end
   end

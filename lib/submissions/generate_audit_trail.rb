@@ -472,6 +472,8 @@ module Submissions
         next if event.event_type.in?(%w[bounce_email complaint_email fail_sms])
 
         submitter = submission.submitters.find { |e| e.id == event.submitter_id }
+        next unless submitter
+
         versions = submitter_versions_index[submitter.id] || []
         active_version = versions.find { |v| v.created_at > event.event_timestamp }
 
@@ -515,7 +517,8 @@ module Submissions
           elsif event.event_type.include?('send_')
             I18n.t("submission_event_names.#{event.event_type}_to_html", submitter_name:)
           else
-            I18n.t("submission_event_names.#{event.event_type}_by_html", submitter_name:)
+            I18n.t("submission_event_names.#{event.event_type}_by_html",
+                   submitter_name:, default: "<b>#{event.event_type.humanize}</b> #{submitter_name}")
           end
 
         bold_text, normal_text = text.match(%r{<b>(.*?)</b>(.*)}).captures
